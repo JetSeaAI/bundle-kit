@@ -4,8 +4,15 @@
 
 ### 1. 準備主機
 
-安裝 Docker Engine、Docker Compose、Docker Buildx 與 OpenSSL（產生金鑰的工具），
-並確認目前使用者可使用 Docker。以下指令請在 `bundle-kit/` 目錄執行。
+安裝 Docker Engine、Docker Compose、Docker Buildx 與 OpenSSL（產生金鑰的工具）。
+若目前的 Linux 使用者尚未加入 `docker` 群組，請以管理員權限加入：
+
+```bash
+sudo usermod -aG docker "$USER"
+```
+
+登出再登入後，確認不加 `sudo` 即可執行 `docker ps`。`docker` 群組成員具備相當於主機 root 的權限，
+只應將受信任的使用者加入此群組。以下指令請在 `bundle-kit/` 目錄執行。
 
 下載 Docker 客戶端映像：
 ```bash
@@ -48,24 +55,19 @@
 
 ### 3. 編輯設定
 
-編輯 `docker-compose.client.yaml` 的 `x-settings`，填入客戶主機與註冊資料：
-
-| 設定 | 填入內容 |
-|---|---|
-| `DOCKER_GID` | 執行 `stat -c '%g' /var/run/docker.sock` 得到的 group ID |
-
-
 編輯 `docker-compose.publisher.yaml` 的 `x-settings`，填入發行者主機與交付資料：
 
 | 設定 | 填入內容 |
 |---|---|
-| `DOCKER_GID` | 執行 `stat -c '%g' /var/run/docker.sock` 得到的 group ID |
 | `MRAN_DIR` | MOOS-ROS-Autonomous-Navigation (MRAN) 專案的絕對路徑 |
 | `LICENSE_FILE` | 此客戶已簽發的 `.lic` 檔案絕對路徑 |
 | `MISSION_FOLDER` | 已準備完成的 MOOS 任務資料夾絕對路徑 |
 | `TARGET` | MOOS-ROS-Autonomous-Navigation (MRAN) 中具有 `manifest-TARGET.yaml` 的客戶識別值 |
 
 ## 操作流程
+
+直接使用 `docker compose`，無需設定 Docker socket 或 TPM 的群組 ID。
+`enrollment`、`create`、`install` 在容器內以 root 執行，新增的檔案在主機上可能由 root 擁有。
 
 ### 1. 客戶端：製作 enrollment 檔案，並提供給發行者
 

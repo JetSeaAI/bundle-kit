@@ -1,9 +1,8 @@
 x-settings:
   # ========== 修改項目：更多詳細內容請參考 README.md 的 x-settings 說明。==========
-  DOCKER_GID: &dockerGid "CHANGE_ME" # 執行： stat -c '%g' /var/run/docker.sock
-  MRAN_DIR: &mranDir /path/to/MOOS-ROS-Autonomous-Navigation
-  LICENSE_FILE: &licenseFile /path/to/client.lic
-  MISSION_FOLDER: &missionFolder /path/to/prepared-mission
+  MRAN_DIR: &mranDir /home/cryo/js-github/MRAN-mmp
+  LICENSE_FILE: &licenseFile /home/cryo/license/license_20260814_135513.lic
+  MISSION_FOLDER: &missionFolder /home/cryo/js-github/MRAN-mmp/missions/release/IOG-OS9/waypoints-navigate/
   TARGET: &target template # for example, iog
   # ==========================================================================
   # ============================不需要修改此處。=================================
@@ -37,6 +36,7 @@ x-settings:
 services:
   template:
     image: jetseaaiusvfleet/bundle-tools-publish:latest
+    privileged: true
     user: *hostUser
     working_dir: /bundle
     command: *templateCommand
@@ -63,8 +63,7 @@ services:
 
   create:
     image: jetseaaiusvfleet/bundle-tools-publish:latest
-    user: *hostUser
-    group_add: [*dockerGid]
+    privileged: true
     working_dir: /bundle
     command: *createCommand
     volumes:
